@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict gQwY4YnQZIJp2AXtzgN1HEzxKJTmCLKs5UhURy5bNRF5qpXlRB6uiXYk6aicdbm
+\restrict oJX8P99XZ8yTXiCal5MHC1Lu8PPsg5xjBiogXNvckthRW2qcEwGHdeG0ga62qnp
 
--- Dumped from database version 17.11
--- Dumped by pg_dump version 17.11
+-- Dumped from database version 17.12
+-- Dumped by pg_dump version 17.12
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -720,6 +720,26 @@ COPY public.copia (id_copia, fecha_creacion, id_obra, id_sala) FROM stdin;
 21	2021-07-28	21	15
 22	2022-02-17	22	14
 23	2023-05-03	23	8
+24	2010-10-15	24	11
+25	2012-01-01	25	7
+26	2012-05-23	26	13
+27	2013-11-07	27	12
+28	2014-02-28	28	10
+29	2014-09-12	29	15
+30	2015-07-16	30	5
+31	2016-12-03	32	11
+32	2017-06-22	33	14
+33	2018-08-09	35	4
+34	2019-02-28	36	6
+35	2019-09-19	37	10
+36	2020-08-21	39	13
+37	2021-04-30	40	1
+38	2021-11-12	41	12
+39	2022-04-07	42	5
+40	2022-12-21	44	11
+41	2023-02-23	45	7
+42	2023-10-18	47	14
+43	2024-06-27	49	8
 \.
 
 
@@ -729,7 +749,7 @@ COPY public.copia (id_copia, fecha_creacion, id_obra, id_sala) FROM stdin;
 
 COPY public.empleado (dni, nombre, apellido, fecha_nac, telefono, email, fecha_ingreso) FROM stdin;
 30111222	Ana	Martínez	1980-05-14	3442-411111	amartinez@museo.org	2012-03-01
-32444555	Lucas	Fernández	1992-09-03	3442-422222	lfernandez@museo.org	2023-11-20
+32444555	Lucas	Fernández	1992-09-03	3442-422222	lfernandez@museo.org	2023-11-27
 28999000	Marta	Gómez	1975-01-22	3442-433333	mgomez@museo.org	2010-07-15
 29888777	Pablo	Díaz	1978-11-30	\N	pdiaz@museo.org	2015-02-01
 35666777	Diego	Ruiz	1990-04-18	3442-455555	\N	2018-06-10
@@ -824,6 +844,33 @@ COPY public.obra (id_obra, nombre, fecha_creacion, fecha_rec, descripcion, sensi
 21	La muerte de la Virgen	1606-01-01	2021-06-28	Óleo de fuerte claroscuro.	fotosensibilidad	13	15
 22	Los pastores de Arcadia	1638-01-01	2022-01-17	Pastores ante una tumba en un paisaje clásico.	humedad	14	9
 23	Peregrinación a la isla de Citera	1717-01-01	2023-04-03	Fiesta galante en un paisaje idealizado.	fotosensibilidad	15	8
+24	La Belle Ferronnière	1495-01-01	2010-09-15	Retrato de una dama de la corte de Milán.	fotosensibilidad	1	8
+25	Santa Ana, la Virgen y el Niño	1503-01-01	2011-12-01	Composición piramidal que Leonardo dejó inacabada.	humedad	1	7
+26	Los girasoles	1888-08-01	2012-04-23	Jarrón con girasoles de su etapa en Arlés.	fotosensibilidad	2	6
+27	Campo de trigo con cipreses	1889-06-01	2013-10-07	Paisaje pintado en Saint-Rémy-de-Provence.	humedad	2	9
+28	La estación Saint-Lazare	1877-01-01	2014-01-29	Locomotoras y vapor bajo la cubierta de la estación.	humedad	3	1
+29	Mujer con sombrilla	1875-01-01	2014-08-12	Camille Monet y su hijo en un paseo.	fotosensibilidad	3	15
+30	Autorretrato ante el caballete	1660-01-01	2015-06-16	Autorretrato del pintor en su taller.	fotosensibilidad	4	2
+31	El buey desollado	1655-01-01	2016-02-25	Naturaleza muerta de una res en una carnicería.	humedad	4	7
+32	La lechera	1658-01-01	2016-11-03	Criada vertiendo leche junto a una ventana.	fotosensibilidad	5	8
+33	Mujeres de Argel en su apartamento	1834-01-01	2017-05-22	Interior orientalista pintado tras su viaje a Marruecos.	humedad	6	3
+34	Dante y Virgilio en los infiernos	1822-01-01	2018-01-15	Barca de Dante cruzando la laguna Estigia.	fotosensibilidad	6	15
+35	Las sabinas	1799-01-01	2018-07-09	Las sabinas se interponen entre romanos y sabinos.	humedad	7	9
+36	Retrato de Madame Récamier	1800-01-01	2019-01-28	Juliette Récamier recostada en un diván.	fotosensibilidad	7	6
+37	Oficial de cazadores a caballo	1812-01-01	2019-08-19	Oficial de la guardia imperial durante una carga.	humedad	8	7
+38	El Derby de Epsom	1821-01-01	2020-02-03	Carrera de caballos en Inglaterra.	fotosensibilidad	8	8
+39	El baño turco	1862-01-01	2020-07-21	Composición circular de un baño oriental.	fotosensibilidad	9	2
+40	Edipo y la esfinge	1808-01-01	2021-03-30	Edipo resuelve el enigma de la esfinge.	humedad	9	1
+41	La cena en casa de Simón	1570-01-01	2021-10-12	Banquete bíblico en una arquitectura clásica.	humedad	10	3
+42	La bella jardinera	1507-01-01	2022-03-07	La Virgen con el Niño y San Juan en un prado.	fotosensibilidad	11	15
+43	San Miguel derrotando al demonio	1518-01-01	2022-06-14	El arcángel vence a Satanás.	humedad	11	9
+44	El hombre del guante	1520-01-01	2022-11-21	Retrato de un joven con guantes.	fotosensibilidad	12	6
+45	El entierro de Cristo	1520-06-01	2023-01-23	Traslado del cuerpo de Cristo al sepulcro.	humedad	12	7
+46	La buenaventura	1595-01-01	2023-06-12	Una gitana lee la mano de un joven.	fotosensibilidad	13	2
+47	Retrato de Alof de Wignacourt	1608-01-01	2023-09-18	Retrato del gran maestre de la Orden de Malta.	humedad	13	1
+48	El rapto de las sabinas	1634-01-01	2024-02-05	Episodio de la fundación de Roma.	humedad	14	3
+49	El verano o Ruth y Booz	1660-01-01	2024-05-27	Escena de la serie de las cuatro estaciones.	fotosensibilidad	14	8
+50	Pierrot	1718-01-01	2024-09-09	Actor de la comedia italiana de pie frente al público.	humedad	15	9
 \.
 
 
@@ -837,20 +884,20 @@ COPY public.restauracion (id_restauracion, fecha_ingreso, fecha_fin, id_obra, dn
 3	2023-03-10	2023-07-20	8	28999000
 4	2023-05-02	2023-06-15	5	30111222
 5	2023-11-15	2024-02-10	12	29888777
-6	2026-01-23	2026-03-04	2	30111222
-7	2026-06-02	2026-06-27	1	30111222
-8	2026-07-02	2026-07-27	3	30111222
-9	2026-08-01	2026-08-26	4	30111222
-10	2026-08-31	2026-09-25	6	30111222
-11	2026-10-30	\N	7	30111222
-12	2026-06-12	2026-07-12	2	32444555
-13	2026-07-17	2026-08-11	9	32444555
-14	2026-08-16	2026-09-10	10	32444555
-15	2026-09-15	2026-10-10	11	32444555
-16	2026-10-15	2026-11-09	13	32444555
-17	2026-05-03	2026-06-22	14	28999000
-18	2026-10-20	\N	15	28999000
-19	2025-12-24	2026-01-13	3	29888777
+6	2026-01-30	2026-03-11	2	30111222
+7	2026-06-09	2026-07-04	1	30111222
+8	2026-07-09	2026-08-03	3	30111222
+9	2026-08-08	2026-09-02	4	30111222
+10	2026-09-07	2026-10-02	6	30111222
+11	2026-11-06	\N	7	30111222
+12	2026-06-19	2026-07-19	2	32444555
+13	2026-07-24	2026-08-18	9	32444555
+14	2026-08-23	2026-09-17	10	32444555
+15	2026-09-22	2026-10-17	11	32444555
+16	2026-10-22	2026-11-16	13	32444555
+17	2026-05-10	2026-06-29	14	28999000
+18	2026-10-27	\N	15	28999000
+19	2025-12-31	2026-01-20	3	29888777
 \.
 
 
@@ -888,7 +935,7 @@ SELECT pg_catalog.setval('public.autor_id_autor_seq', 16, true);
 -- Name: copia_id_copia_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.copia_id_copia_seq', 23, true);
+SELECT pg_catalog.setval('public.copia_id_copia_seq', 43, true);
 
 
 --
@@ -902,7 +949,7 @@ SELECT pg_catalog.setval('public.funcion_empleado_id_funcion_seq', 15, true);
 -- Name: obra_id_obra_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.obra_id_obra_seq', 23, true);
+SELECT pg_catalog.setval('public.obra_id_obra_seq', 50, true);
 
 
 --
@@ -1121,5 +1168,5 @@ ALTER TABLE ONLY public.restauracion
 -- PostgreSQL database dump complete
 --
 
-\unrestrict gQwY4YnQZIJp2AXtzgN1HEzxKJTmCLKs5UhURy5bNRF5qpXlRB6uiXYk6aicdbm
+\unrestrict oJX8P99XZ8yTXiCal5MHC1Lu8PPsg5xjBiogXNvckthRW2qcEwGHdeG0ga62qnp
 
