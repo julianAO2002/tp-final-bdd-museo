@@ -383,8 +383,8 @@ ROLLBACK;
 -- Fernández con 5 obras, Marta Gómez con 1).
 SELECT * FROM vw_restauradores_ultimos_6_meses;
 
--- Vista de la consulta E. Esperado: 8 filas; salas 1, 2 y 3 con 4
--- originales, salas 6, 8 y 9 con 3, salas 7 y 15 con 1.
+-- Vista de la consulta E. Esperado: 8 filas; salas 1, 2, 3, 8 y 9 con
+-- 7 originales, sala 6 con 6, sala 7 con 5, sala 15 con 4.
 SELECT * FROM vw_originales_por_sala;
 
 -- Vista de la consulta F. Esperado: 3 filas (Ana Martínez con 6 obras,
@@ -403,7 +403,8 @@ SELECT * FROM fn_obras_por_sector_de_restaurador(30111222);
 SELECT * FROM fn_restauradores_ultimos_6_meses();
 
 -- Función de la consulta D. Esperado para Leonardo da Vinci (id 1):
--- 3 filas (copias 1 y 2 en salas de muestra, copia 3 almacenada).
+-- 5 filas (copias 1, 2 y 24 en salas de muestra, copias 3 y 25
+-- almacenadas).
 SELECT * FROM fn_copias_de_autor(1);
 
 -- Función de la consulta E. Esperado: igual que la vista (8 filas).

@@ -126,7 +126,61 @@ INSERT INTO obra (nombre, fecha_creacion, fecha_rec, descripcion,
     ('Los pastores de Arcadia',        '1638-01-01', '2022-01-17',
          'Pastores ante una tumba en un paisaje clásico.',              'humedad',          14, 9),
     ('Peregrinación a la isla de Citera', '1717-01-01', '2023-04-03',
-         'Fiesta galante en un paisaje idealizado.',                    'fotosensibilidad', 15, 8);
+         'Fiesta galante en un paisaje idealizado.',                    'fotosensibilidad', 15, 8),
+    ('La Belle Ferronnière',           '1495-01-01', '2010-09-15',
+         'Retrato de una dama de la corte de Milán.',                   'fotosensibilidad', 1, 8),
+    ('Santa Ana, la Virgen y el Niño', '1503-01-01', '2011-12-01',
+         'Composición piramidal que Leonardo dejó inacabada.',          'humedad',          1, 7),
+    ('Los girasoles',                  '1888-08-01', '2012-04-23',
+         'Jarrón con girasoles de su etapa en Arlés.',                  'fotosensibilidad', 2, 6),
+    ('Campo de trigo con cipreses',    '1889-06-01', '2013-10-07',
+         'Paisaje pintado en Saint-Rémy-de-Provence.',                  'humedad',          2, 9),
+    ('La estación Saint-Lazare',       '1877-01-01', '2014-01-29',
+         'Locomotoras y vapor bajo la cubierta de la estación.',        'humedad',          3, 1),
+    ('Mujer con sombrilla',            '1875-01-01', '2014-08-12',
+         'Camille Monet y su hijo en un paseo.',                        'fotosensibilidad', 3, 15),
+    ('Autorretrato ante el caballete', '1660-01-01', '2015-06-16',
+         'Autorretrato del pintor en su taller.',                       'fotosensibilidad', 4, 2),
+    ('El buey desollado',              '1655-01-01', '2016-02-25',
+         'Naturaleza muerta de una res en una carnicería.',             'humedad',          4, 7),
+    ('La lechera',                     '1658-01-01', '2016-11-03',
+         'Criada vertiendo leche junto a una ventana.',                 'fotosensibilidad', 5, 8),
+    ('Mujeres de Argel en su apartamento', '1834-01-01', '2017-05-22',
+         'Interior orientalista pintado tras su viaje a Marruecos.',    'humedad',          6, 3),
+    ('Dante y Virgilio en los infiernos', '1822-01-01', '2018-01-15',
+         'Barca de Dante cruzando la laguna Estigia.',                  'fotosensibilidad', 6, 15),
+    ('Las sabinas',                    '1799-01-01', '2018-07-09',
+         'Las sabinas se interponen entre romanos y sabinos.',          'humedad',          7, 9),
+    ('Retrato de Madame Récamier',     '1800-01-01', '2019-01-28',
+         'Juliette Récamier recostada en un diván.',                    'fotosensibilidad', 7, 6),
+    ('Oficial de cazadores a caballo', '1812-01-01', '2019-08-19',
+         'Oficial de la guardia imperial durante una carga.',           'humedad',          8, 7),
+    ('El Derby de Epsom',              '1821-01-01', '2020-02-03',
+         'Carrera de caballos en Inglaterra.',                          'fotosensibilidad', 8, 8),
+    ('El baño turco',                  '1862-01-01', '2020-07-21',
+         'Composición circular de un baño oriental.',                   'fotosensibilidad', 9, 2),
+    ('Edipo y la esfinge',             '1808-01-01', '2021-03-30',
+         'Edipo resuelve el enigma de la esfinge.',                     'humedad',          9, 1),
+    ('La cena en casa de Simón',       '1570-01-01', '2021-10-12',
+         'Banquete bíblico en una arquitectura clásica.',               'humedad',          10, 3),
+    ('La bella jardinera',             '1507-01-01', '2022-03-07',
+         'La Virgen con el Niño y San Juan en un prado.',               'fotosensibilidad', 11, 15),
+    ('San Miguel derrotando al demonio', '1518-01-01', '2022-06-14',
+         'El arcángel vence a Satanás.',                                'humedad',          11, 9),
+    ('El hombre del guante',           '1520-01-01', '2022-11-21',
+         'Retrato de un joven con guantes.',                            'fotosensibilidad', 12, 6),
+    ('El entierro de Cristo',          '1520-06-01', '2023-01-23',
+         'Traslado del cuerpo de Cristo al sepulcro.',                  'humedad',          12, 7),
+    ('La buenaventura',                '1595-01-01', '2023-06-12',
+         'Una gitana lee la mano de un joven.',                         'fotosensibilidad', 13, 2),
+    ('Retrato de Alof de Wignacourt',  '1608-01-01', '2023-09-18',
+         'Retrato del gran maestre de la Orden de Malta.',              'humedad',          13, 1),
+    ('El rapto de las sabinas',        '1634-01-01', '2024-02-05',
+         'Episodio de la fundación de Roma.',                           'humedad',          14, 3),
+    ('El verano o Ruth y Booz',        '1660-01-01', '2024-05-27',
+         'Escena de la serie de las cuatro estaciones.',                'fotosensibilidad', 14, 8),
+    ('Pierrot',                        '1718-01-01', '2024-09-09',
+         'Actor de la comedia italiana de pie frente al público.',      'humedad',          15, 9);
 
 -- ---------------------------------------------------------------------
 -- COPIA (fecha_creacion la calcula trg_copia_fecha_creacion; las copias
@@ -156,7 +210,28 @@ INSERT INTO copia (id_obra, id_sala) VALUES
     (20, 12),   -- exhibida
     (21, 15),   -- almacenada con su original
     (22, 14),   -- exhibida
-    (23, 8);    -- almacenada con su original
+    (23, 8),    -- almacenada con su original
+    (24, 11),   -- exhibida
+    (25, 7),    -- almacenada con su original
+    (26, 13),   -- exhibida
+    (27, 12),   -- exhibida
+    (28, 10),   -- exhibida
+    (29, 15),   -- almacenada con su original
+    (30, 5),    -- exhibida
+    (32, 11),   -- exhibida
+    (33, 14),   -- exhibida
+    (35, 4),    -- exhibida
+    (36, 6),    -- almacenada con su original
+    (37, 10),   -- exhibida
+    (39, 13),   -- exhibida
+    (40, 1),    -- almacenada con su original
+    (41, 12),   -- exhibida
+    (42, 5),    -- exhibida
+    (44, 11),   -- exhibida
+    (45, 7),    -- almacenada con su original
+    (47, 14),   -- exhibida
+    (49, 8);    -- almacenada con su original
+-- Las obras 31, 34, 38, 43, 46, 48 y 50 no tienen copia.
 
 -- ---------------------------------------------------------------------
 -- FUNCION_EMPLEADO
