@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict oJX8P99XZ8yTXiCal5MHC1Lu8PPsg5xjBiogXNvckthRW2qcEwGHdeG0ga62qnp
+\restrict vXvYy1YSxeuohMm5bI0eUa9fWT3L4cuoTrZhpuOoMoH0q74TgLFYHqDw7019TYD
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12
@@ -301,6 +301,25 @@ $$;
 
 
 --
+-- Name: fn_registrar_restauracion(integer, integer, date); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.fn_registrar_restauracion(p_id_obra integer, p_dni integer, p_fecha_ingreso date DEFAULT CURRENT_DATE) RETURNS integer
+    LANGUAGE plpgsql
+    AS $$
+DECLARE
+    v_id_restauracion restauracion.id_restauracion%TYPE;
+BEGIN
+    INSERT INTO restauracion (fecha_ingreso, fecha_fin, id_obra, dni_empleado)
+    VALUES (p_fecha_ingreso, NULL, p_id_obra, p_dni)
+    RETURNING id_restauracion INTO v_id_restauracion;
+
+    RETURN v_id_restauracion;
+END;
+$$;
+
+
+--
 -- Name: fn_restauracion_fecha_obra(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -337,9 +356,8 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1
           FROM empleado_funcion ef
-          JOIN funcion_empleado f ON f.id_funcion = ef.id_funcion
          WHERE ef.dni_empleado = NEW.dni_empleado
-           AND LOWER(f.descripcion) = 'restauracion'
+           AND ef.id_funcion   = 2
     ) THEN
         RAISE EXCEPTION 'El empleado no tiene la función de restaurador';
     END IF;
@@ -371,10 +389,8 @@ BEGIN
           FROM restauracion r
          WHERE r.id_obra = NEW.id_obra
            AND r.id_restauracion IS DISTINCT FROM NEW.id_restauracion
-           AND r.fecha_ingreso <= GREATEST(COALESCE(NEW.fecha_fin, CURRENT_DATE),
-                                           NEW.fecha_ingreso)
-           AND NEW.fecha_ingreso <= GREATEST(COALESCE(r.fecha_fin, CURRENT_DATE),
-                                             r.fecha_ingreso)
+           AND (NEW.fecha_fin IS NULL OR r.fecha_ingreso <= NEW.fecha_fin)
+           AND (r.fecha_fin IS NULL OR NEW.fecha_ingreso <= r.fecha_fin)
     ) THEN
         RAISE EXCEPTION 'La obra ya tiene una restauración en curso o superpuesta en esas fechas';
     END IF;
@@ -649,7 +665,7 @@ CREATE VIEW public.vw_restauradores_antiguos_ultimo_anio AS
     count(DISTINCT r.id_obra) AS obras_restauradas
    FROM public.empleado e,
     public.restauracion r
-  WHERE (((r.dni_empleado)::integer = (e.dni)::integer) AND (e.fecha_ingreso < (CURRENT_DATE - 1825)) AND (r.fecha_ingreso >= (CURRENT_DATE - 365)))
+  WHERE (((r.dni_empleado)::integer = (e.dni)::integer) AND (e.fecha_ingreso < (CURRENT_DATE - 1825)) AND (r.fecha_fin >= (CURRENT_DATE - 365)))
   GROUP BY e.dni, e.nombre, e.apellido, e.fecha_nac, e.telefono, e.email, e.fecha_ingreso;
 
 
@@ -665,7 +681,7 @@ CREATE VIEW public.vw_restauradores_ultimos_6_meses AS
     count(DISTINCT r.id_obra) AS obras_restauradas
    FROM public.empleado e,
     public.restauracion r
-  WHERE (((r.dni_empleado)::integer = (e.dni)::integer) AND (r.fecha_ingreso >= (CURRENT_DATE - 180)))
+  WHERE (((r.dni_empleado)::integer = (e.dni)::integer) AND (r.fecha_fin >= (CURRENT_DATE - 180)))
   GROUP BY e.dni, e.nombre, e.apellido, e.email;
 
 
@@ -749,7 +765,7 @@ COPY public.copia (id_copia, fecha_creacion, id_obra, id_sala) FROM stdin;
 
 COPY public.empleado (dni, nombre, apellido, fecha_nac, telefono, email, fecha_ingreso) FROM stdin;
 30111222	Ana	Martínez	1980-05-14	3442-411111	amartinez@museo.org	2012-03-01
-32444555	Lucas	Fernández	1992-09-03	3442-422222	lfernandez@museo.org	2023-11-27
+32444555	Lucas	Fernández	1992-09-03	3442-422222	lfernandez@museo.org	2023-12-08
 28999000	Marta	Gómez	1975-01-22	3442-433333	mgomez@museo.org	2010-07-15
 29888777	Pablo	Díaz	1978-11-30	\N	pdiaz@museo.org	2015-02-01
 35666777	Diego	Ruiz	1990-04-18	3442-455555	\N	2018-06-10
@@ -884,20 +900,20 @@ COPY public.restauracion (id_restauracion, fecha_ingreso, fecha_fin, id_obra, dn
 3	2023-03-10	2023-07-20	8	28999000
 4	2023-05-02	2023-06-15	5	30111222
 5	2023-11-15	2024-02-10	12	29888777
-6	2026-01-30	2026-03-11	2	30111222
-7	2026-06-09	2026-07-04	1	30111222
-8	2026-07-09	2026-08-03	3	30111222
-9	2026-08-08	2026-09-02	4	30111222
-10	2026-09-07	2026-10-02	6	30111222
-11	2026-11-06	\N	7	30111222
-12	2026-06-19	2026-07-19	2	32444555
-13	2026-07-24	2026-08-18	9	32444555
-14	2026-08-23	2026-09-17	10	32444555
-15	2026-09-22	2026-10-17	11	32444555
-16	2026-10-22	2026-11-16	13	32444555
-17	2026-05-10	2026-06-29	14	28999000
-18	2026-10-27	\N	15	28999000
-19	2025-12-31	2026-01-20	3	29888777
+6	2026-02-10	2026-03-22	2	30111222
+7	2026-06-20	2026-07-15	1	30111222
+8	2026-07-20	2026-08-14	3	30111222
+9	2026-08-19	2026-09-13	4	30111222
+10	2026-09-18	2026-10-13	6	30111222
+11	2026-11-17	\N	7	30111222
+12	2026-06-30	2026-07-30	2	32444555
+13	2026-08-04	2026-08-29	9	32444555
+14	2026-09-03	2026-09-28	10	32444555
+15	2026-10-03	2026-10-28	11	32444555
+16	2026-11-02	2026-11-27	13	32444555
+17	2026-05-21	2026-07-10	14	28999000
+18	2026-11-07	\N	15	28999000
+19	2026-01-11	2026-01-31	3	29888777
 \.
 
 
@@ -956,7 +972,7 @@ SELECT pg_catalog.setval('public.obra_id_obra_seq', 50, true);
 -- Name: restauracion_id_restauracion_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.restauracion_id_restauracion_seq', 19, true);
+SELECT pg_catalog.setval('public.restauracion_id_restauracion_seq', 22, true);
 
 
 --
@@ -1168,5 +1184,5 @@ ALTER TABLE ONLY public.restauracion
 -- PostgreSQL database dump complete
 --
 
-\unrestrict oJX8P99XZ8yTXiCal5MHC1Lu8PPsg5xjBiogXNvckthRW2qcEwGHdeG0ga62qnp
+\unrestrict vXvYy1YSxeuohMm5bI0eUa9fWT3L4cuoTrZhpuOoMoH0q74TgLFYHqDw7019TYD
 
