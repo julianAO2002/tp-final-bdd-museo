@@ -235,6 +235,8 @@ INSERT INTO copia (id_obra, id_sala) VALUES
 
 -- ---------------------------------------------------------------------
 -- FUNCION_EMPLEADO
+-- 'restauracion' recibe el id 2: trg_restauracion_restaurador identifica
+-- a los restauradores por ese id.
 -- ---------------------------------------------------------------------
 INSERT INTO funcion_empleado (descripcion) VALUES
     ('seguridad'),
@@ -318,7 +320,8 @@ INSERT INTO restauracion (fecha_ingreso, fecha_fin,
 -- Restauraciones recientes (fechas relativas a hoy, consultas B, C y F)
 INSERT INTO restauracion (fecha_ingreso, fecha_fin,
                           id_obra, dni_empleado) VALUES
-    -- Ana Martínez: 6 obras en el último año, 5 de ellas en los últimos 6 meses
+    -- Ana Martínez: 5 restauraciones terminadas en el último año, 4 de ellas
+    -- en los últimos 6 meses, y 1 en curso
     (CURRENT_DATE - 300, CURRENT_DATE - 260, 2,  30111222),
     (CURRENT_DATE - 170, CURRENT_DATE - 145, 1,  30111222),
     (CURRENT_DATE - 140, CURRENT_DATE - 115, 3,  30111222),
@@ -331,7 +334,7 @@ INSERT INTO restauracion (fecha_ingreso, fecha_fin,
     (CURRENT_DATE - 95,  CURRENT_DATE - 70,  10, 32444555),
     (CURRENT_DATE - 65,  CURRENT_DATE - 40,  11, 32444555),
     (CURRENT_DATE - 35,  CURRENT_DATE - 10,  13, 32444555),
-    -- Marta Gómez: 2 obras en el último año
+    -- Marta Gómez: 1 restauración terminada en el último año y 1 en curso
     (CURRENT_DATE - 200, CURRENT_DATE - 150, 14, 28999000),
     (CURRENT_DATE - 30,  NULL,               15, 28999000),   -- en curso
     -- Pablo Díaz: 1 obra en el último año

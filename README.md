@@ -14,12 +14,13 @@ Facultad de Ciencia y Tecnología (UADER), Sede Concepción del Uruguay.
 | [`02_triggers.sql`](02_triggers.sql) | Funciones y los 10 triggers definidos en el informe. |
 | [`03_vistas.sql`](03_vistas.sql) | Vistas que resuelven las consultas C, E y F del enunciado. |
 | [`04_carga_datos.sql`](04_carga_datos.sql) | Datos de prueba, con al menos 15 filas por tabla. |
-| [`05_consultas.sql`](05_consultas.sql) | Consultas A a F del enunciado. |
-| [`06_funciones.sql`](06_funciones.sql) | Una función por cada consulta del enunciado. |
+| [`05_funciones.sql`](05_funciones.sql) | Una función por cada consulta del enunciado y la función que registra una restauración. |
+| [`06_consultas.sql`](06_consultas.sql) | Consultas A a F del enunciado, resueltas llamando a las funciones. |
 | [`07_usuarios.sql`](07_usuarios.sql) | Usuarios `museo_admin` y `museo_consulta`, con distinto nivel de permisos. |
 | [`08_pruebas.sql`](08_pruebas.sql) | Pruebas de triggers, usuarios, vistas y funciones. |
 | [`backup/museo_backup.sql`](backup/museo_backup.sql) | Backup de la base con los datos de prueba cargados. |
 | [`docs/BDD_TP_final_E1.pdf`](docs/BDD_TP_final_E1.pdf) | Informe: modelo relacional, diccionario de datos, dominios y triggers. |
+| [`docs/diagrama_clases.png`](docs/diagrama_clases.png) | Diagrama de clases (modelo lógico) en formato PNG. |
 
 ## Modelo
 
@@ -62,8 +63,8 @@ Vistas: `vw_restauradores_ultimos_6_meses` (consulta C), `vw_originales_por_sala
    psql -U postgres -d museo -f 02_triggers.sql
    psql -U postgres -d museo -f 03_vistas.sql
    psql -U postgres -d museo -f 04_carga_datos.sql
-   psql -U postgres -d museo -f 05_consultas.sql
-   psql -U postgres -d museo -f 06_funciones.sql
+   psql -U postgres -d museo -f 05_funciones.sql
+   psql -U postgres -d museo -f 06_consultas.sql
    psql -U postgres -d museo -f 07_usuarios.sql
    psql -U postgres -d museo -f 08_pruebas.sql
    ```
@@ -92,11 +93,13 @@ El backup no incluye los usuarios: se crean con `07_usuarios.sql`.
 | `fn_obras_restauradas_en_anio` | A | Año |
 | `fn_obras_por_sector_de_restaurador` | B | DNI del restaurador |
 | `fn_restauradores_ultimos_6_meses` | C | Ninguno |
-| `fn_copias_de_autor` | D | Nombre y apellido del autor |
+| `fn_copias_de_autor` | D | Id del autor |
 | `fn_originales_por_sala` | E | Ninguno |
 | `fn_restauradores_antiguos_ultimo_anio` | F | Ninguno |
+| `fn_registrar_restauracion` | — (registra una restauración en curso y devuelve su id) | Id de la obra, DNI del restaurador y fecha de ingreso (por defecto, hoy) |
 
-Uso: `SELECT * FROM fn_obras_restauradas_en_anio(2023);`
+Uso: `SELECT * FROM fn_obras_restauradas_en_anio(2023);` o
+`SELECT fn_registrar_restauracion(20, 30111222);`
 
 ## Usuarios
 
@@ -107,14 +110,15 @@ Uso: `SELECT * FROM fn_obras_restauradas_en_anio(2023);`
 
 ## Pruebas
 
-`08_pruebas.sql` hace una prueba por cada trigger, una de `DELETE` y una por cada
-usuario. Cada prueba informa el resultado esperado y el obtenido en un
+`08_pruebas.sql` hace una prueba por cada trigger, una de `DELETE`, una por cada
+usuario y las de `fn_registrar_restauracion`. Cada prueba informa el resultado esperado y el obtenido en un
 mensaje, y todo se ejecuta dentro de una transacción que termina en `ROLLBACK`, por lo
 que los datos no se modifican. Al final consulta las vistas y las funciones, con el
 resultado esperado indicado en un comentario.
 
 ## Consultas
 
-Las consultas A, B y D reciben un dato particular (año, restaurador o autor): se cambia
-el valor indicado en el `WHERE` de cada una. Las consultas C, E y F se resuelven con
-las vistas; C y F se calculan respecto de la fecha actual.
+Cada consulta se resuelve llamando a su función de `05_funciones.sql`. Las consultas A,
+B y D reciben un dato particular (año, restaurador o autor): se cambia el valor que se
+pasa a la función. Las funciones de C, E y F leen las vistas; C y F se calculan respecto
+de la fecha actual y cuentan las restauraciones terminadas en el período.

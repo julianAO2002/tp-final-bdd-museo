@@ -8,7 +8,11 @@
 -- las de las consultas C, E y F no reciben parámetros y leen la vista
 -- correspondiente. En C y F la vista muestra la cantidad de obras de
 -- cada empleado en el período y la función filtra los que tienen por
--- lo menos 5.
+-- lo menos 5. Las consultas de 06_consultas.sql llaman a estas
+-- funciones.
+--
+-- Además, fn_registrar_restauracion no responde una consulta: registra
+-- el ingreso de una obra a restauración.
 --
 -- Ejecutar sobre la base "museo" después de 03_vistas.sql. Se puede
 -- volver a ejecutar: elimina las funciones existentes antes de crearlas.
@@ -198,4 +202,35 @@ AS $$
       FROM vw_restauradores_antiguos_ultimo_anio v
      WHERE v.obras_restauradas >= 5
      ORDER BY v.obras_restauradas DESC, v.apellido;
+$$;
+
+-- ---------------------------------------------------------------------
+-- fn_registrar_restauracion
+-- Entrada: p_id_obra, obra que ingresa a restauración.
+--          p_dni, documento del empleado responsable.
+--          p_fecha_ingreso, fecha de ingreso (por defecto, hoy).
+-- Salida:  id de la restauración registrada.
+-- Lógica:  inserta la restauración en curso (sin fecha_fin). Los
+--          triggers de RESTAURACION validan el alta: el responsable debe
+--          ser restaurador, la obra no puede estar en otra restauración
+--          y la fecha no puede ser anterior a la recuperación de la obra
+--          ni al ingreso del empleado. Si alguno la rechaza, la función
+--          devuelve el mismo error y no registra nada.
+-- ---------------------------------------------------------------------
+DROP FUNCTION IF EXISTS fn_registrar_restauracion(INTEGER, INTEGER, DATE);
+CREATE FUNCTION fn_registrar_restauracion(p_id_obra       INTEGER,
+                                          p_dni           INTEGER,
+                                          p_fecha_ingreso DATE DEFAULT CURRENT_DATE)
+RETURNS INTEGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_id_restauracion restauracion.id_restauracion%TYPE;
+BEGIN
+    INSERT INTO restauracion (fecha_ingreso, fecha_fin, id_obra, dni_empleado)
+    VALUES (p_fecha_ingreso, NULL, p_id_obra, p_dni)
+    RETURNING id_restauracion INTO v_id_restauracion;
+
+    RETURN v_id_restauracion;
+END;
 $$;

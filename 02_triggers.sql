@@ -158,7 +158,9 @@ CREATE TRIGGER trg_copia_ubicacion
 -- 5. trg_restauracion_restaurador
 -- Tabla: RESTAURACION - BEFORE INSERT OR UPDATE
 -- El responsable debe tener la función 'restauracion' y la restauración
--- no puede ser anterior a su ingreso al museo.
+-- no puede ser anterior a su ingreso al museo. La función se identifica
+-- por su id (2 = 'restauracion', según la carga de 04_carga_datos.sql) y
+-- no por su descripción, que no es única.
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_restauracion_restaurador()
 RETURNS TRIGGER
@@ -170,9 +172,8 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1
           FROM empleado_funcion ef
-          JOIN funcion_empleado f ON f.id_funcion = ef.id_funcion
          WHERE ef.dni_empleado = NEW.dni_empleado
-           AND LOWER(f.descripcion) = 'restauracion'
+           AND ef.id_funcion   = 2
     ) THEN
         RAISE EXCEPTION 'El empleado no tiene la función de restaurador';
     END IF;
@@ -200,7 +201,9 @@ CREATE TRIGGER trg_restauracion_restaurador
 -- 6. trg_restauracion_superposicion
 -- Tabla: RESTAURACION - BEFORE INSERT OR UPDATE
 -- Una obra no puede estar en dos restauraciones a la vez. Una
--- restauración con fecha_fin NULL se considera abierta hasta hoy.
+-- restauración con fecha_fin NULL está en curso y se considera abierta
+-- sin límite: se superpone con cualquier otra que termine en su fecha de
+-- ingreso o después.
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION fn_restauracion_superposicion()
 RETURNS TRIGGER
@@ -212,10 +215,8 @@ BEGIN
           FROM restauracion r
          WHERE r.id_obra = NEW.id_obra
            AND r.id_restauracion IS DISTINCT FROM NEW.id_restauracion
-           AND r.fecha_ingreso <= GREATEST(COALESCE(NEW.fecha_fin, CURRENT_DATE),
-                                           NEW.fecha_ingreso)
-           AND NEW.fecha_ingreso <= GREATEST(COALESCE(r.fecha_fin, CURRENT_DATE),
-                                             r.fecha_ingreso)
+           AND (NEW.fecha_fin IS NULL OR r.fecha_ingreso <= NEW.fecha_fin)
+           AND (r.fecha_fin IS NULL OR NEW.fecha_ingreso <= r.fecha_fin)
     ) THEN
         RAISE EXCEPTION 'La obra ya tiene una restauración en curso o superpuesta en esas fechas';
     END IF;

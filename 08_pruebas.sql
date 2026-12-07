@@ -6,7 +6,7 @@
 -- Ejecutar sobre la base "museo", con un usuario administrador, después
 -- de los scripts 01 a 07 (con los datos de 04_carga_datos.sql cargados).
 --
--- Parte 1 y 2: se ejecutan dentro de una transacción que termina en
+-- Partes 1 a 3: se ejecutan dentro de una transacción que termina en
 -- ROLLBACK, por lo que no modifican los datos. Cada prueba informa su
 -- resultado con un mensaje (pestaña "Messages" de pgAdmin):
 --
@@ -18,7 +18,7 @@
 -- operaciones aceptadas quedan hechas dentro de la transacción y las
 -- pruebas siguientes parten de ese estado.
 --
--- Parte 3: consultas de solo lectura; el resultado esperado está en el
+-- Parte 4: consultas de solo lectura; el resultado esperado está en el
 -- comentario de cada una.
 -- =====================================================================
 
@@ -204,6 +204,16 @@ SELECT probar('5.6 UPDATE responsable por uno que ingresó después de la restau
     'La restauración es anterior al ingreso del empleado',
     $$UPDATE restauracion SET dni_empleado = 32444555 WHERE id_restauracion = 100$$);
 
+-- 5.7 La función se identifica por su id (2 = restauracion), no por su
+-- descripción: otra función cargada con la misma descripción no habilita
+-- al empleado.
+INSERT INTO funcion_empleado (id_funcion, descripcion) VALUES (100, 'restauracion');
+INSERT INTO empleado_funcion (dni_empleado, id_funcion) VALUES (35666777, 100);
+SELECT probar('5.7 INSERT restauración con un empleado cuya función repite la descripción',
+    'El empleado no tiene la función de restaurador',
+    $$INSERT INTO restauracion (id_restauracion, fecha_ingreso, fecha_fin, id_obra, dni_empleado)
+      VALUES (105, CURRENT_DATE - 10, CURRENT_DATE - 5, 101, 35666777)$$);
+
 -- ---------------------------------------------------------------------
 -- 6. trg_restauracion_superposicion
 -- Tabla: RESTAURACION - BEFORE INSERT OR UPDATE
@@ -237,6 +247,18 @@ SELECT probar('6.5 UPDATE fecha de fin sin superposición',
 SELECT probar('6.6 UPDATE fecha de ingreso que se superpone con otra',
     'La obra ya tiene una restauración en curso o superpuesta en esas fechas',
     $$UPDATE restauracion SET fecha_ingreso = '2021-01-20' WHERE id_restauracion = 101$$);
+
+-- Una restauración en curso (la 102, sin fecha de fin) se considera
+-- abierta sin límite: también se superpone con fechas futuras.
+SELECT probar('6.7 INSERT restauración futura mientras otra sigue en curso',
+    'La obra ya tiene una restauración en curso o superpuesta en esas fechas',
+    $$INSERT INTO restauracion (id_restauracion, fecha_ingreso, fecha_fin, id_obra, dni_empleado)
+      VALUES (106, CURRENT_DATE + 1, CURRENT_DATE + 30, 100, 30111222)$$);
+
+SELECT probar('6.8 UPDATE restauración hacia fechas futuras mientras otra sigue en curso',
+    'La obra ya tiene una restauración en curso o superpuesta en esas fechas',
+    $$UPDATE restauracion SET fecha_ingreso = CURRENT_DATE + 1, fecha_fin = CURRENT_DATE + 30
+       WHERE id_restauracion = 101$$);
 
 -- ---------------------------------------------------------------------
 -- 7. trg_obra_fechas
@@ -372,23 +394,47 @@ SELECT probar('13.2 museo_admin intenta eliminar la tabla autor',
     $$DROP TABLE autor$$);
 RESET ROLE;
 
+-- =====================================================================
+-- PARTE 3: FUNCIÓN DE ALTA fn_registrar_restauracion
+-- (la obra 20 no tiene restauraciones; la obra 7 tiene una en curso)
+-- =====================================================================
+
+SELECT probar('14.1 Registrar la restauración de la obra 20 con una restauradora',
+    'operación aceptada',
+    $$SELECT fn_registrar_restauracion(20, 30111222)$$);
+SELECT verificar('14.1 Restauración registrada: obra 20, en curso, ingreso hoy',
+    '1',
+    (SELECT CAST(COUNT(*) AS TEXT) FROM restauracion
+      WHERE id_obra = 20 AND dni_empleado = 30111222
+        AND fecha_ingreso = CURRENT_DATE AND fecha_fin IS NULL));
+
+SELECT probar('14.2 Registrar una restauración con un empleado de seguridad',
+    'El empleado no tiene la función de restaurador',
+    $$SELECT fn_registrar_restauracion(21, 35666777)$$);
+
+SELECT probar('14.3 Registrar una restauración de una obra que ya está en restauración',
+    'La obra ya tiene una restauración en curso o superpuesta en esas fechas',
+    $$SELECT fn_registrar_restauracion(7, 30111222)$$);
+
 ROLLBACK;
 
 -- =====================================================================
--- PARTE 3: VISTAS, FUNCIONES Y CONSULTAS
+-- PARTE 4: VISTAS, FUNCIONES Y CONSULTAS
 -- Resultados esperados con los datos de 04_carga_datos.sql.
 -- =====================================================================
 
--- Vista de la consulta C. Esperado: 3 filas (Ana Martínez y Lucas
--- Fernández con 5 obras, Marta Gómez con 1).
+-- Vista de la consulta C (restauraciones terminadas en los últimos 6
+-- meses). Esperado: 3 filas (Lucas Fernández con 5 obras, Ana Martínez
+-- con 4, Marta Gómez con 1).
 SELECT * FROM vw_restauradores_ultimos_6_meses;
 
 -- Vista de la consulta E. Esperado: 8 filas; salas 1, 2, 3, 8 y 9 con
 -- 7 originales, sala 6 con 6, sala 7 con 5, sala 15 con 4.
 SELECT * FROM vw_originales_por_sala;
 
--- Vista de la consulta F. Esperado: 3 filas (Ana Martínez con 6 obras,
--- Marta Gómez con 2, Pablo Díaz con 1).
+-- Vista de la consulta F (restauraciones terminadas en el último año).
+-- Esperado: 3 filas (Ana Martínez con 5 obras, Marta Gómez y Pablo Díaz
+-- con 1).
 SELECT * FROM vw_restauradores_antiguos_ultimo_anio;
 
 -- Función de la consulta A. Esperado para 2023: 3 filas (obras 5, 8 y 12).
@@ -398,8 +444,8 @@ SELECT * FROM fn_obras_restauradas_en_anio(2023);
 -- (fotosensibilidad 3, humedad 4).
 SELECT * FROM fn_obras_por_sector_de_restaurador(30111222);
 
--- Función de la consulta C. Esperado: 2 filas (Ana Martínez y Lucas
--- Fernández, 5 obras cada uno).
+-- Función de la consulta C. Esperado: 1 fila (Lucas Fernández, 5
+-- obras).
 SELECT * FROM fn_restauradores_ultimos_6_meses();
 
 -- Función de la consulta D. Esperado para Leonardo da Vinci (id 1):
@@ -410,5 +456,5 @@ SELECT * FROM fn_copias_de_autor(1);
 -- Función de la consulta E. Esperado: igual que la vista (8 filas).
 SELECT * FROM fn_originales_por_sala();
 
--- Función de la consulta F. Esperado: 1 fila (Ana Martínez, 6 obras).
+-- Función de la consulta F. Esperado: 1 fila (Ana Martínez, 5 obras).
 SELECT * FROM fn_restauradores_antiguos_ultimo_anio();
